@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pocket Tools</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --primary-soft: #dbeafe;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+            --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --nav-height: 70px;
+            --header-height: 60px;
+            --safe-area-bottom: env(safe-area-inset-bottom);
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        [data-theme="dark"] {
+            --primary: #3b82f6;
+            --primary-dark: #60a5fa;
+            --primary-soft: #1e3a8a;
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --text-main: #f1f5f9;
+            --text-sub: #94a3b8;
+            --border: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+            --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.6);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; outline: none; }
+        body { margin: 0; padding: 0; font-family: var(--font-family); background: var(--bg); color: var(--text-main); overflow-x: hidden; transition: background 0.3s, color 0.3s; height: 100vh; display: flex; flex-direction: column; }
+        
+        h1, h2, h3, p { margin: 0; }
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-3 { gap: 0.75rem; }
+        .w-full { width: 100%; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .text-sm { font-size: 0.875rem; }
+        .text-xs { font-size: 0.75rem; }
+        .font-bold { font-weight: 700; }
+        .font-medium { font-weight: 500; }
+        .text-primary { color: var(--primary); }
+        .text-sub { color: var(--text-sub); }
+        .text-center { text-align: center; }
+
+        #app-container { flex: 1; overflow-y: auto; position: relative; scroll-behavior: smooth; padding-bottom: calc(var(--nav-height) + 20px); }
+        
+        header { 
+            position: sticky; top: 0; z-index: 50; 
+            background: rgba(255,255,255, 0.85); 
+            backdrop-filter: blur(14px); 
+            -webkit-backdrop-filter: blur(14px);
+            padding: 10px 20px; 
+            height: var(--header-height);
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+        [data-theme="dark"] header { background: rgba(30,41,59,0.85); }
+
+        nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            height: var(--nav-height);
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex; justify-content: space-around; align-items: center;
+            padding-bottom: var(--safe-area-bottom);
+            z-index: 100;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: var(--text-sub); font-size: 10px; cursor: pointer; width: 20%; height: 100%;
+            transition: color 0.2s;
+        }
+        .nav-item svg { width: 24px; height: 24px; margin-bottom: 4px; fill: currentColor; }
+        .nav-item.active { color: var(--primary); }
+
+        .card {
+            background: var(--surface); border-radius: var(--radius);
+            padding: 16px; box-shadow: var(--shadow); margin-bottom: 16px;
+            border: 1px solid var(--border); transition: transform 0.1s;
+        }
+        .btn {
+            background: var(--primary); color: white; border: none;
+            padding: 12px 20px; border-radius: 12px; font-weight: 600;
+            cursor: pointer; font-size: 1rem; width: 100%;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: opacity 0.2s, transform 0.1s, background 0.2s;
+        }
+        .btn:active { transform: scale(0.98); opacity: 0.9; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { background: var(--bg); }
+        .btn-icon { width: 40px; height: 40px; padding: 0; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); color: var(--text-main); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background 0.2s, transform 0.1s; }
+        .btn-icon:active { transform: scale(0.92); }
+        .btn-icon:hover { background: var(--bg); }
+
+        input, select, textarea {
+            width: 100%; padding: 12px; border-radius: 12px;
+            border: 1px solid var(--border); background: var(--bg);
+            color: var(--text-main); font-size: 16px; font-family: inherit;
+            margin-bottom: 12px; transition: border-color 0.2s;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+        /* ===== IMPROVED COPY BUTTON ===== */
+        .copy-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-sub);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        .copy-btn:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-1px);
+        }
+        .copy-btn:active {
+            transform: translateY(0) scale(0.96);
+        }
+        .copy-btn svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+        .copy-btn.copied {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+        .copy-btn.copied svg {
+            stroke: white;
+        }
+        .copy-btn-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Tool Grid */
+        .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 20px; }
+        .tool-card {
+            background: var(--surface); border-radius: var(--radius);
+            padding: 16px; display: flex; flex-direction: column; align-items: center;
+            text-align: center; cursor: pointer; border: 1px solid var(--border);
+            box-shadow: var(--shadow); position: relative;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .tool-card:active { transform: scale(0.96); }
+        .tool-icon { width: 40px; height: 40px; margin-bottom: 10px; color: var(--primary); }
+        .fav-btn {
+            position: absolute; top: 8px; right: 8px;
+            background: transparent; border: none; cursor: pointer; color: var(--text-sub);
+            padding: 4px;
+        }
+        .fav-btn.active { color: #ef4444; }
+        .fav-btn svg { transition: transform 0.2s; }
+        .fav-btn:active svg { transform: scale(1.3); }
+
+        /* Modal / Tool Page */
+        .tool-view {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--bg); z-index: 200;
+            display: flex; flex-direction: column;
+            transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .tool-view.open { transform: translateY(0); }
+        .tool-header {
+            padding: 10px 20px; height: var(--header-height);
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--surface); border-bottom: 1px solid var(--border);
+        }
+        .tool-content { flex: 1; overflow-y: auto; padding: 20px; }
+
+        /* Calculator */
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 400px; margin: 0 auto; }
+        .calc-btn {
+            aspect-ratio: 1; border-radius: 50%; font-size: 1.5rem;
+            border: none; background: var(--surface); color: var(--text-main);
+            box-shadow: var(--shadow); cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .calc-btn:active { transform: scale(0.92); background: var(--primary-soft); }
+        .calc-btn.op { background: var(--primary); color: white; }
+        .calc-btn.op:active { background: var(--primary-dark); }
+        .calc-btn.zero { grid-column: span 2; aspect-ratio: auto; border-radius: 30px; }
+        .calc-display {
+            background: var(--surface); padding: 20px; border-radius: var(--radius);
+            text-align: right; margin-bottom: 20px; font-size: 2.5rem; word-break: break-all;
+            min-height: 100px; display: flex; align-items: flex-end; justify-content: flex-end;
+            border: 1px solid var(--border);
+        }
+
+        /* Toast */
+        #toast-container {
+            position: fixed; bottom: calc(var(--nav-height) + 20px); left: 50%; transform: translateX(-50%);
+            z-index: 300; display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+            align-items: center;
+        }
+        .toast {
+            background: #1e293b; color: white; padding: 10px 20px; border-radius: 20px;
+            font-size: 0.9rem; opacity: 0; transform: translateY(20px); transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+        /* Empty State */
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-sub); }
+        .empty-state svg { width: 64px; height: 64px; margin-bottom: 16px; opacity: 0.5; }
+
+        /* Search */
+        .search-bar { position: relative; margin: 0 20px 20px; }
+        .search-bar input { margin: 0; padding-left: 40px; padding-right: 36px; }
+        .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-sub); width: 20px; }
+        .search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: var(--border); border: none; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; color: var(--text-main); display: none; align-items: center; justify-content: center; }
+
+        /* Settings Toggle */
+        .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+        .toggle-row:last-child { border-bottom: none; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* Image Generator */
+        .img-gen-preview {
+            width: 100%;
+            aspect-ratio: 1;
+            background: var(--bg);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 16px;
+        }
+        .img-gen-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000;
+        }
+        .img-gen-preview .placeholder {
+            color: var(--text-sub);
+            text-align: center;
+            padding: 20px;
+        }
+        .img-gen-preview .placeholder svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 12px;
+            opacity: 0.4;
+        }
+        .img-gen-loader {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            gap: 12px;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .aspect-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .aspect-btn {
+            padding: 10px 4px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: var(--text-main);
+            font-weight: 500;
+            transition: all 0.15s;
+            font-family: inherit;
+        }
+        .aspect-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .aspect-btn:active { transform: scale(0.95); }
+
+        .model-chips {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            scrollbar-width: none;
+        }
+        .model-chips::-webkit-scrollbar { display: none; }
+        .model-chip {
+            padding: 8px 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            color: var(--text-main);
+            font-family: inherit;
+            transition: all 0.15s;
+        }
+        .model-chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        @media (min-width: 768px) {
+            #app-container { max-width: 600px; margin: 0 auto; border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+            nav { max-width: 600px; left: 50%; transform: translateX(-50%); border-radius: 20px 20px 0 0; }
+            .tool-view { max-width: 600px; left: 50%; transform: translate(-50%, 100%); }
+            .tool-view.open { transform: translate(-50%, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1 class="font-bold" style="font-size: 1.2rem;">Pocket Tools</h1>
+            <p class="text-xs text-sub">Useful tools. Always in your pocket.</p>
+        </div>
+        <button class="btn-icon" onclick="App.navTo('settings')" aria-label="Settings">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+    </header>
+
+    <div id="app-container">
+        
+        <div id="view-home" class="view-section">
+            <div class="search-bar mt-4">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="main-search" placeholder="Search tools..." oninput="App.searchTools(this.value)">
+                <button class="search-clear" id="search-clear" onclick="document.getElementById('main-search').value=''; App.searchTools(''); this.style.display='none';">×</button>
+            </div>
+
+            <h3 class="mb-2" style="padding: 0 20px;">Quick Tools</h3>
+            <div class="tool-grid" id="quick-tools-grid" style="padding-top:0"></div>
+
+            <h3 class="mb-2" style="padding: 0 20px;">Recent</h3>
+            <div id="recent-tools-list" style="padding: 0 20px;"></div>
+        </div>
+
+        <div id="view-tools" class="view-section hidden">
+            <div class="search-bar mt-4">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" placeholder="Filter categories..." oninput="App.filterCategories(this.value)">
+            </div>
+            <div id="categories-container" style="padding: 0 20px 20px;"></div>
+        </div>
+
+        <div id="view-favorites" class="view-section hidden">
+            <div class="tool-grid" id="favorites-grid" style="padding-top: 20px;"></div>
+            <div id="favorites-empty" class="empty-state hidden">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <p>No favorites yet.<br>Tap the star on any tool to add it here.</p>
+            </div>
+        </div>
+
+        <div id="view-history" class="view-section hidden">
+            <div style="padding: 20px;">
+                <div class="flex justify-between items-center mb-4">
+                    <h3>History</h3>
+                    <button class="btn-outline" style="padding: 5px 10px; font-size: 0.8rem; width:auto;" onclick="App.clearHistory()">Clear All</button>
+                </div>
+                <div id="history-list"></div>
+                <div id="history-empty" class="empty-state hidden">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <p>No recent activity.<br>Tools you use will appear here.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-settings" class="view-section hidden">
+            <div style="padding: 20px;">
+                <h3 class="mb-2">Appearance</h3>
+                <div class="card">
+                    <div class="toggle-row">
+                        <span>Dark Mode</span>
+                        <label class="switch">
+                            <input type="checkbox" id="setting-theme" onchange="App.toggleTheme(this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <h3 class="mb-2">Behavior</h3>
+                <div class="card">
+                    <div class="toggle-row">
+                        <span>Haptic Feedback</span>
+                        <label class="switch">
+                            <input type="checkbox" id="setting-haptic" checked onchange="App.saveSetting('haptic', this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-row">
+                        <span>Clock Format (24h)</span>
+                        <label class="switch">
+                            <input type="checkbox" id="setting-24h" onchange="App.saveSetting('is24h', this.checked)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <h3 class="mb-2">Data</h3>
+                <div class="card">
+                    <button class="btn btn-outline mb-2" onclick="if(confirm('Clear all favorites?')) { localStorage.removeItem('pt_favs'); App.state.favorites=[]; App.renderFavorites(); App.toast('Favorites cleared'); }">Clear Favorites</button>
+                    <button class="btn btn-outline" style="color: var(--danger); border-color: var(--danger);" onclick="if(confirm('Reset app completely?')) { localStorage.clear(); location.reload(); }">Reset App Data</button>
+                </div>
+
+                <div class="text-center mt-4 text-sub text-xs">
+                    <p class="font-medium">Pocket Tools</p>
+                    <p>Version 1.0.0</p>
+                    <p class="mt-2">Your data stays on your device. Nothing is sent to servers.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav>
+        <div class="nav-item active" onclick="App.navTo('home')" data-target="home">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            <span>Home</span>
+        </div>
+        <div class="nav-item" onclick="App.navTo('tools')" data-target="tools">
+            <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+            <span>Tools</span>
+        </div>
+        <div class="nav-item" onclick="App.navTo('favorites')" data-target="favorites">
+            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            <span>Favorites</span>
+        </div>
+        <div class="nav-item" onclick="App.navTo('history')" data-target="history">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span>History</span>
+        </div>
+        <div class="nav-item" onclick="App.navTo('settings')" data-target="settings">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            <span>Settings</span>
+        </div>
+    </nav>
+
+    <div id="tool-modal" class="tool-view">
+        <div class="tool-header">
+            <button class="btn-icon" onclick="App.closeTool()" aria-label="Back">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            </button>
+            <h3 id="modal-title" class="font-bold" style="font-size:1rem;">Tool Name</h3>
+            <button id="modal-fav-btn" class="btn-icon" onclick="App.toggleCurrentToolFav()" aria-label="Favorite">
+                <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            </button>
+        </div>
+        <div id="modal-content" class="tool-content"></div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onerror="window.QRCode=null"></script>
+
+    <script>
+        // ============================================================
+        // POCKET TOOLS - Complete Application
+        // ============================================================
+
+        const TOOLS = [
+            // Mathematics
+            { id: 'calc_std', name: 'Calculator', cat: 'Mathematics', icon: 'calc' },
+            { id: 'calc_sci', name: 'Scientific', cat: 'Mathematics', icon: 'atom' },
+            { id: 'percentage', name: 'Percentage', cat: 'Mathematics', icon: 'percent' },
+            { id: 'tip', name: 'Tip Calc', cat: 'Mathematics', icon: 'dollar' },
+            { id: 'split', name: 'Split Bill', cat: 'Mathematics', icon: 'users' },
+            { id: 'random', name: 'Random Num', cat: 'Mathematics', icon: 'dice' },
+            
+            // Converters
+            { id: 'converter', name: 'Unit Converter', cat: 'Converters', icon: 'refresh' },
+            
+            // Time & Date
+            { id: 'stopwatch', name: 'Stopwatch', cat: 'Time & Date', icon: 'clock' },
+            { id: 'timer', name: 'Countdown', cat: 'Time & Date', icon: 'hourglass' },
+            { id: 'age', name: 'Age Calc', cat: 'Time & Date', icon: 'calendar' },
+            { id: 'date_diff', name: 'Date Diff', cat: 'Time & Date', icon: 'calendar-range' },
+            
+            // Text Tools
+            { id: 'text_counter', name: 'Word Counter', cat: 'Text Tools', icon: 'type' },
+            { id: 'case_conv', name: 'Case Converter', cat: 'Text Tools', icon: 'uppercase' },
+            { id: 'pass_gen', name: 'Pass Generator', cat: 'Text Tools', icon: 'key' },
+            
+            // Developer
+            { id: 'json_fmt', name: 'JSON Format', cat: 'Developer', icon: 'code' },
+            { id: 'base64', name: 'Base64', cat: 'Developer', icon: 'file-code' },
+            { id: 'url_enc', name: 'URL Encode', cat: 'Developer', icon: 'link' },
+            { id: 'color_pick', name: 'Color Picker', cat: 'Developer', icon: 'palette' },
+            
+            // Everyday
+            { id: 'qr_gen', name: 'QR Generator', cat: 'Everyday', icon: 'qr' },
+            { id: 'dice', name: 'Dice Roller', cat: 'Everyday', icon: 'dice-6' },
+            { id: 'coin', name: 'Coin Flip', cat: 'Everyday', icon: 'circle' },
+            { id: 'img_gen', name: 'Image Generator', cat: 'Everyday', icon: 'image' },
+        ];
+
+        const ICONS = {
+            calc: '<path d="M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"></path><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path>',
+            atom: '<circle cx="12" cy="12" r="1"></circle><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"></path><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"></path>',
+            percent: '<line x1="19" y1="5" x2="5" y2="19"></line><circle cx="6.5" cy="6.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle>',
+            dollar: '<line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>',
+            users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>',
+            dice: '<rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 8h.01"></path><path d="M8 8h.01"></path><path d="M8 16h.01"></path><path d="M16 16h.01"></path><path d="M12 12h.01"></path>',
+            refresh: '<polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>',
+            clock: '<circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>',
+            hourglass: '<path d="M6 2v6l4 4-4 4v6h12v-6l-4-4 4-4V2z"></path>',
+            calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>',
+            'calendar-range': '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path>',
+            type: '<polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line>',
+            uppercase: '<path d="M3 18l6-12 6 12"></path><path d="M5.5 14h7"></path><path d="M17 18h4"></path><path d="M19 10v8"></path>',
+            key: '<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>',
+            code: '<polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>',
+            'file-code': '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M9 13l2 2-2 2"></path><path d="M13 13h3"></path>',
+            link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>',
+            palette: '<circle cx="13.5" cy="6.5" r=".5"></circle><circle cx="17.5" cy="10.5" r=".5"></circle><circle cx="8.5" cy="7.5" r=".5"></circle><circle cx="6.5" cy="12.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>',
+            qr: '<rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><path d="M3 14h7v7H3z"></path>',
+            'dice-6': '<rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 8h.01"></path><path d="M8 8h.01"></path><path d="M8 16h.01"></path><path d="M16 16h.01"></path><path d="M12 12h.01"></path><path d="M12 8h.01"></path><path d="M12 16h.01"></path>',
+            circle: '<circle cx="12" cy="12" r="10"></circle><path d="M12 2a10 10 0 0 1 10 10"></path>',
+            image: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline>',
+        };
+
+        // ============================================================
+        // CORE APP
+        // ============================================================
+        const App = {
+            state: { theme: 'light', history: [], favorites: [], settings: { haptic: true, is24h: false }, currentToolId: null },
+
+            init() {
+                this.loadState();
+                this.applyTheme();
+                this.renderHome();
+                this.renderToolsLibrary();
+                this.renderFavorites();
+                this.renderHistory();
+                
+                const quickIds = ['calc_std', 'converter', 'percentage', 'stopwatch', 'qr_gen', 'img_gen', 'text_counter', 'random'];
+                const grid = document.getElementById('quick-tools-grid');
+                grid.innerHTML = quickIds.map(id => {
+                    const t = TOOLS.find(x => x.id === id);
+                    return t ? this.createToolCard(t) : '';
+                }).join('');
+
+                // Search clear button
+                const searchInput = document.getElementById('main-search');
+                const clearBtn = document.getElementById('search-clear');
+                searchInput.addEventListener('input', () => {
+                    clearBtn.style.display = searchInput.value ? 'flex' : 'none';
+                });
+            },
+
+            loadState() {
+                try {
+                    const s = localStorage.getItem('pt_settings');
+                    if (s) this.state.settings = JSON.parse(s);
+                    const f = localStorage.getItem('pt_favs');
+                    if (f) this.state.favorites = JSON.parse(f);
+                    const h = localStorage.getItem('pt_history');
+                    if (h) this.state.history = JSON.parse(h);
+                } catch(e) {}
+            },
+
+            saveState(key) {
+                try {
+                    if (key === 'settings') localStorage.setItem('pt_settings', JSON.stringify(this.state.settings));
+                    if (key === 'favorites') localStorage.setItem('pt_favs', JSON.stringify(this.state.favorites));
+                    if (key === 'history') localStorage.setItem('pt_history', JSON.stringify(this.state.history));
+                } catch(e) {}
+            },
+
+            navTo(viewId) {
+                document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+                document.getElementById(`view-${viewId}`).classList.remove('hidden');
+                document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                const navEl = document.querySelector(`.nav-item[data-target="${viewId}"]`);
+                if (navEl) navEl.classList.add('active');
+                document.getElementById('app-container').scrollTo(0,0);
+            },
+
+            createToolCard(tool) {
+                const isFav = this.state.favorites.includes(tool.id);
+                return `
+                <div class="tool-card" onclick="App.openTool('${tool.id}')">
+                    <button class="fav-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); App.toggleFav('${tool.id}', this)" aria-label="Favorite">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="${isFav ? 'currentColor' : 'none'}"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    </button>
+                    <svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[tool.icon] || ICONS.circle}</svg>
+                    <span class="font-bold text-sm">${tool.name}</span>
+                    <span class="text-xs text-sub mt-2">${tool.cat}</span>
+                </div>`;
+            },
+
+            renderHome() {
+                const list = document.getElementById('recent-tools-list');
+                if (this.state.history.length === 0) {
+                    list.innerHTML = '<p class="text-sub text-sm">No recent tools used.</p>';
+                } else {
+                    list.innerHTML = this.state.history.slice(0, 5).map(h => {
+                        const t = TOOLS.find(x => x.id === h.id);
+                        return t ? `<div class="card flex justify-between items-center" onclick="App.openTool('${t.id}')" style="margin-bottom:10px; padding:12px; cursor:pointer">
+                            <div class="flex items-center gap-2">
+                                <svg width="20" height="20" stroke="var(--primary)" fill="none" stroke-width="2" viewBox="0 0 24 24">${ICONS[t.icon]}</svg>
+                                <span class="font-medium">${t.name}</span>
+                            </div>
+                            <span class="text-xs text-sub">${new Date(h.date).toLocaleDateString()}</span>
+                        </div>` : '';
+                    }).join('');
+                }
+            },
+
+            renderToolsLibrary() {
+                const container = document.getElementById('categories-container');
+                const cats = [...new Set(TOOLS.map(t => t.cat))];
+                container.innerHTML = cats.map(cat => `
+                    <div class="category-group mb-4">
+                        <h4 class="text-primary font-bold mb-2 ml-1">${cat}</h4>
+                        <div class="tool-grid" style="padding:0; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));">
+                            ${TOOLS.filter(t => t.cat === cat).map(t => this.createToolCard(t)).join('')}
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            renderFavorites() {
+                const grid = document.getElementById('favorites-grid');
+                const empty = document.getElementById('favorites-empty');
+                const favTools = TOOLS.filter(t => this.state.favorites.includes(t.id));
+                if (favTools.length === 0) {
+                    grid.classList.add('hidden');
+                    empty.classList.remove('hidden');
+                } else {
+                    grid.classList.remove('hidden');
+                    empty.classList.add('hidden');
+                    grid.innerHTML = favTools.map(t => this.createToolCard(t)).join('');
+                }
+            },
+
+            renderHistory() {
+                const list = document.getElementById('history-list');
+                const empty = document.getElementById('history-empty');
+                if (this.state.history.length === 0) {
+                    list.innerHTML = '';
+                    empty.classList.remove('hidden');
+                } else {
+                    empty.classList.add('hidden');
+                    list.innerHTML = this.state.history.map((h, i) => {
+                        const t = TOOLS.find(x => x.id === h.id);
+                        return t ? `<div class="card flex justify-between items-center" style="margin-bottom:10px; padding:12px;">
+                            <div class="flex items-center gap-2">
+                                <span class="font-medium">${t.name}</span>
+                            </div>
+                            <button class="btn-icon" style="width:30px;height:30px;" onclick="App.removeHistory(${i})" aria-label="Delete">
+                                <svg viewBox="0 0 24 24" width="16" height="16" stroke="var(--danger)" fill="none" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                        </div>` : '';
+                    }).join('');
+                }
+            },
+
+            toggleFav(id, btn) {
+                const idx = this.state.favorites.indexOf(id);
+                if (idx > -1) {
+                    this.state.favorites.splice(idx, 1);
+                    if (btn) { btn.classList.remove('active'); btn.querySelector('svg').setAttribute('fill', 'none'); }
+                    this.toast('Removed from favorites');
+                } else {
+                    this.state.favorites.push(id);
+                    if (btn) { btn.classList.add('active'); btn.querySelector('svg').setAttribute('fill', 'currentColor'); }
+                    this.toast('Added to favorites');
+                }
+                this.saveState('favorites');
+                this.renderFavorites();
+                if (this.state.currentToolId === id) this.updateModalFavBtn();
+            },
+
+            updateModalFavBtn() {
+                const btn = document.getElementById('modal-fav-btn');
+                const isFav = this.state.favorites.includes(this.state.currentToolId);
+                btn.classList.toggle('active', isFav);
+                btn.querySelector('svg').setAttribute('fill', isFav ? 'currentColor' : 'none');
+                btn.style.color = isFav ? '#ef4444' : 'var(--text-main)';
+            },
+
+            toggleCurrentToolFav() {
+                if (this.state.currentToolId) this.toggleFav(this.state.currentToolId, null);
+            },
+
+            addToHistory(id) {
+                this.state.history = this.state.history.filter(h => h.id !== id);
+                this.state.history.unshift({ id, date: new Date().toISOString() });
+                if (this.state.history.length > 20) this.state.history.pop();
+                this.saveState('history');
+                this.renderHome();
+                this.renderHistory();
+            },
+
+            removeHistory(index) {
+                this.state.history.splice(index, 1);
+                this.saveState('history');
+                this.renderHistory();
+            },
+
+            clearHistory() {
+                this.state.history = [];
+                this.saveState('history');
+                this.renderHistory();
+                this.renderHome();
+            },
+
+            searchTools(query) {
+                const q = query.toLowerCase().trim();
+                const grid = document.getElementById('quick-tools-grid');
+                if (q === '') {
+                    const quickIds = ['calc_std', 'converter', 'percentage', 'stopwatch', 'qr_gen', 'img_gen', 'text_counter', 'random'];
+                    grid.innerHTML = quickIds.map(id => {
+                        const t = TOOLS.find(x => x.id === id);
+                        return t ? this.createToolCard(t) : '';
+                    }).join('');
+                } else {
+                    const filtered = TOOLS.filter(t => t.name.toLowerCase().includes(q) || t.cat.toLowerCase().includes(q));
+                    if (filtered.length === 0) {
+                        grid.innerHTML = '<p class="text-sub text-sm">No tools found.</p>';
+                    } else {
+                        grid.innerHTML = filtered.map(t => this.createToolCard(t)).join('');
+                    }
+                }
+            },
+
+            filterCategories(query) {
+                const groups = document.querySelectorAll('.category-group');
+                const q = query.toLowerCase();
+                groups.forEach(g => {
+                    g.style.display = g.innerText.toLowerCase().includes(q) ? 'block' : 'none';
+                });
+            },
+
+            toggleTheme(forceDark) {
+                this.state.theme = forceDark ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', this.state.theme);
+                this.saveState('settings');
+            },
+            
+            applyTheme() {
+                if (!localStorage.getItem('pt_settings') && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    this.state.theme = 'dark';
+                }
+                document.getElementById('setting-theme').checked = this.state.theme === 'dark';
+                document.documentElement.setAttribute('data-theme', this.state.theme);
+                document.getElementById('setting-haptic').checked = this.state.settings.haptic;
+                document.getElementById('setting-24h').checked = this.state.settings.is24h;
+            },
+
+            saveSetting(key, val) {
+                this.state.settings[key] = val;
+                this.saveState('settings');
+            },
+
+            // ===== TOAST SYSTEM =====
+            toast(msg, type = 'info') {
+                const c = document.getElementById('toast-container');
+                const t = document.createElement('div');
+                t.className = 'toast';
+                let icon = '';
+                if (type === 'success') icon = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+                else if (type === 'error') icon = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>';
+                else icon = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>';
+                t.innerHTML = icon + '<span>' + msg + '</span>';
+                c.appendChild(t);
+                setTimeout(() => t.classList.add('show'), 10);
+                setTimeout(() => {
+                    t.classList.remove('show');
+                    setTimeout(() => t.remove(), 300);
+                }, 2200);
+            },
+
+            // ===== CLIPBOARD =====
+            copy(text) {
+                if (!text && text !== 0) { this.toast('Nothing to copy', 'error'); return; }
+                const doCopy = (t) => {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(t).then(() => {
+                            this.toast('Copied to clipboard', 'success');
+                        }).catch(() => this.fallbackCopy(t));
+                    } else {
+                        this.fallbackCopy(t);
+                    }
+                };
+                doCopy(String(text));
+            },
+
+            fallbackCopy(text) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    this.toast('Copied to clipboard', 'success');
+                } catch(e) {
+                    this.toast('Copy failed', 'error');
+                }
+            },
+
+            // ===== TOOL OPENING =====
+            openTool(id) {
+                const tool = TOOLS.find(t => t.id === id);
+                if (!tool) return;
+                this.state.currentToolId = id;
+                this.addToHistory(id);
+                this.updateModalFavBtn();
+                document.getElementById('modal-title').innerText = tool.name;
+                document.getElementById('modal-content').innerHTML = TOOLS_LOGIC[id] ? TOOLS_LOGIC[id]() : '<p>Tool under construction.</p>';
+                document.getElementById('tool-modal').classList.add('open');
+                if (window['init_' + id]) window['init_' + id]();
+            },
+
+            closeTool() {
+                document.getElementById('tool-modal').classList.remove('open');
+                setTimeout(() => {
+                    document.getElementById('modal-content').innerHTML = '';
+                }, 300);
+                this.state.currentToolId = null;
+            }
+        };
+
+        // ============================================================
+        // REUSABLE COPY BUTTON BUILDER
+        // ============================================================
+        function copyBtn(targetId, label = 'Copy') {
+            return `<button class="copy-btn" onclick="App.copy(document.getElementById('${targetId}').value || document.getElementById('${targetId}').innerText); this.classList.add('copied'); setTimeout(()=>this.classList.remove('copied'), 1500);">
+                <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span>${label}</span>
+            </button>`;
+        }
+
+        function copyBtnFn(fn, label = 'Copy') {
+            return `<button class="copy-btn" onclick="${fn}; this.classList.add('copied'); setTimeout(()=>this.classList.remove('copied'), 1500);">
+                <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span>${label}</span>
+            </button>`;
+        }
+
+        // ============================================================
+        // TOOL UI TEMPLATES
+        // ============================================================
+        const TOOLS_LOGIC = {
+            calc_std: () => `
+                <div class="calc-display" id="std-calc-disp">0</div>
+                <div class="calc-grid">
+                    <button class="calc-btn op" onclick="CalcStd.action('AC')">AC</button>
+                    <button class="calc-btn op" onclick="CalcStd.action('DEL')">⌫</button>
+                    <button class="calc-btn op" onclick="CalcStd.action('%')">%</button>
+                    <button class="calc-btn op" onclick="CalcStd.action('/')">÷</button>
+                    <button class="calc-btn" onclick="CalcStd.action('7')">7</button>
+                    <button class="calc-btn" onclick="CalcStd.action('8')">8</button>
+                    <button class="calc-btn" onclick="CalcStd.action('9')">9</button>
+                    <button class="calc-btn op" onclick="CalcStd.action('*')">×</button>
+                    <button class="calc-btn" onclick="CalcStd.action('4')">4</button>
+                    <button class="calc-btn" onclick="CalcStd.action('5')">5</button>
+                    <button class="calc-btn" onclick="CalcStd.action('6')">6</button>
+                    <button class="calc-btn op" onclick="CalcStd.action('-')">−</button>
+                    <button class="calc-btn" onclick="CalcStd.action('1')">1</button>
+                    <button class="calc-btn" onclick="CalcStd.action('2')">2</button>
+                    <button class="calc-btn" onclick="CalcStd.action('3')">3</button>
+                    <button class="calc-btn op" onclick="CalcStd.action('+')">+</button>
+                    <button class="calc-btn zero" onclick="CalcStd.action('0')">0</button>
+                    <button class="calc-btn" onclick="CalcStd.action('.')">.</button>
+                    <button class="calc-btn op" onclick="CalcStd.action('=')">=</button>
+                </div>
+            `,
+            calc_sci: () => `
+                 <div class="calc-display" id="sci-disp" style="font-size:1.8rem">0</div>
+                 <div class="calc-grid" style="grid-template-columns:repeat(5,1fr); gap:6px">
+                    <button class="calc-btn" style="font-size:1rem" onclick="Sci.a('sin')">sin</button>
+                    <button class="calc-btn" style="font-size:1rem" onclick="Sci.a('cos')">cos</button>
+                    <button class="calc-btn" style="font-size:1rem" onclick="Sci.a('tan')">tan</button>
+                    <button class="calc-btn op" onclick="Sci.a('(')">(</button>
+                    <button class="calc-btn op" onclick="Sci.a(')')">)</button>
+                    <button class="calc-btn" style="font-size:1rem" onclick="Sci.a('log')">log</button>
+                    <button class="calc-btn" style="font-size:1rem" onclick="Sci.a('ln')">ln</button>
+                    <button class="calc-btn" style="font-size:1rem" onclick="Sci.a('sqrt')">√</button>
+                    <button class="calc-btn" style="font-size:1rem" onclick="Sci.a('^')">xʸ</button>
+                    <button class="calc-btn op" onclick="Sci.a('AC')">AC</button>
+                    <button class="calc-btn" onclick="Sci.a('7')">7</button>
+                    <button class="calc-btn" onclick="Sci.a('8')">8</button>
+                    <button class="calc-btn" onclick="Sci.a('9')">9</button>
+                    <button class="calc-btn op" onclick="Sci.a('DEL')">⌫</button>
+                    <button class="calc-btn op" onclick="Sci.a('/')">÷</button>
+                    <button class="calc-btn" onclick="Sci.a('4')">4</button>
+                    <button class="calc-btn" onclick="Sci.a('5')">5</button>
+                    <button class="calc-btn" onclick="Sci.a('6')">6</button>
+                    <button class="calc-btn op" onclick="Sci.a('*')">×</button>
+                    <button class="calc-btn op" onclick="Sci.a('-')">-</button>
+                    <button class="calc-btn" onclick="Sci.a('1')">1</button>
+                    <button class="calc-btn" onclick="Sci.a('2')">2</button>
+                    <button class="calc-btn" onclick="Sci.a('3')">3</button>
+                    <button class="calc-btn op" onclick="Sci.a('+')">+</button>
+                    <button class="calc-btn op" onclick="Sci.a('=')">=</button>
+                    <button class="calc-btn" style="grid-column:span 1" onclick="Sci.a('0')">0</button>
+                    <button class="calc-btn" onclick="Sci.a('.')">.</button>
+                    <button class="calc-btn" style="font-size:1rem" onclick="Sci.a('pi')">π</button>
+                    <button class="calc-btn" style="font-size:1rem" onclick="Sci.a('e')">e</button>
+                 </div>
+            `,
+            converter: () => `
+                <div class="flex flex-col gap-2">
+                    <label class="text-sub text-sm">Category</label>
+                    <select id="conv-cat" onchange="Conv.updateUnits()">
+                        <option value="length">Length</option>
+                        <option value="weight">Weight</option>
+                        <option value="temp">Temperature</option>
+                        <option value="area">Area</option>
+                        <option value="speed">Speed</option>
+                    </select>
+                    <div class="flex gap-2 items-center mt-2">
+                        <div class="w-full">
+                            <label class="text-sub text-sm">From</label>
+                            <select id="conv-from"></select>
+                        </div>
+                        <button class="btn-icon" onclick="Conv.swap()" style="margin-top:20px" aria-label="Swap">
+                             <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><path d="M7 10l5-6 5 6"></path><path d="M17 14l-5 6-5-6"></path></svg>
+                        </button>
+                        <div class="w-full">
+                            <label class="text-sub text-sm">To</label>
+                            <select id="conv-to"></select>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <input type="number" id="conv-input" placeholder="Value" oninput="Conv.calc()" style="font-size:1.5rem; text-align:center">
+                    </div>
+                    <div class="card text-center mt-4" style="background:var(--bg); border:1px solid var(--primary)">
+                        <span class="text-sub text-sm">Result</span>
+                        <div id="conv-result" class="font-bold text-primary" style="font-size:2rem; word-break:break-all">0</div>
+                        <div class="copy-btn-row" style="justify-content:center">
+                            ${copyBtnFn("App.copy(document.getElementById('conv-result').innerText)", 'Copy Result')}
+                        </div>
+                    </div>
+                </div>
+            `,
+            percentage: () => `
+                <div class="flex flex-col gap-4">
+                    <div class="card">
+                        <h4 class="font-bold mb-2">What is X% of Y?</h4>
+                        <div class="flex gap-2 items-center">
+                            <input type="number" id="p1-x" placeholder="%" style="width:80px">
+                            <span>% of</span>
+                            <input type="number" id="p1-y" placeholder="Value">
+                            <button class="btn" style="width:auto; padding:10px 16px" onclick="Perc.calc1()">=</button>
+                        </div>
+                        <div id="p1-res" class="mt-2 font-bold text-primary text-lg"></div>
+                        <div class="copy-btn-row" id="p1-copy-row" style="display:none">
+                            ${copyBtnFn("App.copy(document.getElementById('p1-res').innerText)")}
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h4 class="font-bold mb-2">Discount Calculator</h4>
+                        <div class="flex gap-2 items-center">
+                            <input type="number" id="p2-price" placeholder="Price">
+                            <input type="number" id="p2-disc" placeholder="% Off" style="width:80px">
+                        </div>
+                        <button class="btn mt-2" onclick="Perc.calc2()">Calculate</button>
+                        <div id="p2-res" class="mt-2 font-bold text-primary text-lg"></div>
+                        <div class="copy-btn-row" id="p2-copy-row" style="display:none">
+                            ${copyBtnFn("App.copy(document.getElementById('p2-res').innerText)")}
+                        </div>
+                    </div>
+                </div>
+            `,
+            tip: () => `
+                <label>Bill Amount</label>
+                <input type="number" id="tip-bill" placeholder="0.00">
+                <label>Tip Percentage (%)</label>
+                <input type="number" id="tip-perc" value="15">
+                <label>People</label>
+                <input type="number" id="tip-ppl" value="1">
+                <div class="flex gap-2 mt-2" style="flex-wrap:wrap">
+                    ${[5,10,15,20,25].map(p => `<button class="btn btn-outline" style="width:auto; padding:8px 14px" onclick="document.getElementById('tip-perc').value=${p}">${p}%</button>`).join('')}
+                </div>
+                <button class="btn mt-4" onclick="Tip.calc()">Calculate</button>
+                <div id="tip-res" class="mt-4 card hidden"></div>
+            `,
+            split: () => `
+                 <label>Total Bill</label>
+                 <input type="number" id="sp-bill">
+                 <label>Tip %</label>
+                 <input type="number" id="sp-tip" value="10">
+                 <label>People</label>
+                 <input type="number" id="sp-ppl" value="2">
+                 <button class="btn mt-2" onclick="Split.calc()">Calculate Split</button>
+                 <div id="sp-res" class="mt-4 card hidden"></div>
+            `,
+            random: () => `
+                 <div class="flex flex-col gap-4 items-center justify-center" style="min-height:60vh">
+                    <div class="flex gap-4 w-full">
+                        <input type="number" id="rn-min" placeholder="Min" value="1">
+                        <input type="number" id="rn-max" placeholder="Max" value="100">
+                    </div>
+                    <div id="rn-res" class="font-bold text-primary text-center" style="font-size:5rem; padding:20px 0">—</div>
+                    <button class="btn" onclick="RN.gen()">Generate</button>
+                    <div class="copy-btn-row" id="rn-copy-row" style="display:none; justify-content:center">
+                        ${copyBtnFn("App.copy(document.getElementById('rn-res').innerText)")}
+                    </div>
+                 </div>
+            `,
+            stopwatch: () => `
+                <div class="flex flex-col items-center justify-center" style="min-height:60vh">
+                    <div id="sw-display" style="font-size:3.5rem; font-variant-numeric:tabular-nums; font-weight:bold; margin-bottom:20px;">00:00:00</div>
+                    <div class="flex gap-4 w-full justify-center">
+                        <button class="btn" style="width:120px" id="sw-start-btn" onclick="SW.toggle()">Start</button>
+                        <button class="btn btn-outline" style="width:120px" onclick="SW.reset()">Reset</button>
+                    </div>
+                    <div id="sw-laps" class="w-full mt-8" style="max-height:200px; overflow-y:auto"></div>
+                </div>
+            `,
+            timer: () => `
+                <div class="flex justify-center gap-2 mb-4">
+                    <input type="number" id="tm-h" placeholder="HH" style="width:60px; text-align:center">
+                    <span style="font-size:1.5rem; align-self:center">:</span>
+                    <input type="number" id="tm-m" placeholder="MM" style="width:60px; text-align:center">
+                    <span style="font-size:1.5rem; align-self:center">:</span>
+                    <input type="number" id="tm-s" placeholder="SS" style="width:60px; text-align:center">
+                </div>
+                <div id="tm-disp" class="text-center font-bold" style="font-size:3rem; margin:20px 0">00:00:00</div>
+                <div class="flex gap-4 justify-center">
+                    <button class="btn" id="tm-btn" onclick="TM.toggle()">Start</button>
+                    <button class="btn btn-outline" onclick="TM.reset()">Reset</button>
+                </div>
+            `,
+            age: () => `
+                <label>Date of Birth</label>
+                <input type="date" id="age-dob">
+                <button class="btn mt-2" onclick="Age.calc()">Calculate Age</button>
+                <div id="age-res" class="mt-4 card hidden"></div>
+            `,
+            date_diff: () => `
+                <label>Start Date</label>
+                <input type="date" id="dd-1">
+                <label>End Date</label>
+                <input type="date" id="dd-2">
+                <button class="btn mt-2" onclick="DD.calc()">Calculate Difference</button>
+                <div id="dd-res" class="mt-4 card hidden"></div>
+            `,
+            text_counter: () => `
+                <textarea id="tc-input" rows="8" placeholder="Type or paste text here..." oninput="TC.update()"></textarea>
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap:10px">
+                    <div class="card text-center"><div id="tc-words" class="font-bold text-xl">0</div><div class="text-xs text-sub">Words</div></div>
+                    <div class="card text-center"><div id="tc-chars" class="font-bold text-xl">0</div><div class="text-xs text-sub">Characters</div></div>
+                </div>
+                <div class="copy-btn-row">
+                    ${copyBtn('tc-input', 'Copy Text')}
+                </div>
+            `,
+            case_conv: () => `
+                <textarea id="cc-in" rows="6" placeholder="Input text..."></textarea>
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap:8px">
+                    <button class="btn btn-outline" onclick="CC.to('upper')">UPPERCASE</button>
+                    <button class="btn btn-outline" onclick="CC.to('lower')">lowercase</button>
+                    <button class="btn btn-outline" onclick="CC.to('title')">Title Case</button>
+                    <button class="btn btn-outline" onclick="CC.to('sentence')">Sentence case</button>
+                </div>
+                <textarea id="cc-out" rows="6" class="mt-4" readonly></textarea>
+                <div class="copy-btn-row">
+                    ${copyBtn('cc-out', 'Copy Result')}
+                    <button class="copy-btn" onclick="document.getElementById('cc-in').value=''; document.getElementById('cc-out').value='';">
+                        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"></path></svg>
+                        <span>Clear</span>
+                    </button>
+                </div>
+            `,
+            pass_gen: () => `
+                <div class="flex flex-col gap-4">
+                    <div class="card" style="background:var(--bg); text-align:center; font-family:monospace; font-size:1.3rem; word-break:break-all; min-height:60px; display:flex; align-items:center; justify-content:center" id="pg-result">...</div>
+                    <div class="copy-btn-row" style="justify-content:center">
+                        ${copyBtnFn("App.copy(document.getElementById('pg-result').innerText)", 'Copy Password')}
+                        <button class="btn" style="width:auto; padding:10px 20px" onclick="PG.generate()">Generate</button>
+                    </div>
+                    <div class="card">
+                        <div class="toggle-row">
+                            <span>Length: <span id="pg-len-val">12</span></span>
+                            <input type="range" min="6" max="32" value="12" style="margin:0; width:120px" oninput="document.getElementById('pg-len-val').innerText=this.value; PG.opts.len=parseInt(this.value)">
+                        </div>
+                        <div class="toggle-row"><span>Uppercase</span><input type="checkbox" checked onchange="PG.opts.upper=this.checked"></div>
+                        <div class="toggle-row"><span>Numbers</span><input type="checkbox" checked onchange="PG.opts.numbers=this.checked"></div>
+                        <div class="toggle-row"><span>Symbols</span><input type="checkbox" checked onchange="PG.opts.symbols=this.checked"></div>
+                    </div>
+                </div>
+            `,
+            json_fmt: () => `
+                <textarea id="json-in" rows="6" placeholder="Paste JSON here..."></textarea>
+                <div class="flex gap-2">
+                    <button class="btn" onclick="JSONT.format()">Format</button>
+                    <button class="btn btn-outline" onclick="JSONT.minify()">Minify</button>
+                </div>
+                <textarea id="json-out" rows="10" class="mt-4" readonly placeholder="Result..."></textarea>
+                <div class="copy-btn-row">
+                    ${copyBtn('json-out', 'Copy Result')}
+                    <button class="copy-btn" onclick="document.getElementById('json-in').value=''; document.getElementById('json-out').value='';">
+                        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"></path></svg>
+                        <span>Clear</span>
+                    </button>
+                </div>
+            `,
+            base64: () => `
+                <textarea id="b64-in" rows="5" placeholder="Text..."></textarea>
+                <div class="flex gap-2">
+                    <button class="btn" onclick="B64.encode()">Encode</button>
+                    <button class="btn btn-outline" onclick="B64.decode()">Decode</button>
+                </div>
+                <textarea id="b64-out" rows="5" class="mt-4" readonly placeholder="Result..."></textarea>
+                <div class="copy-btn-row">
+                    ${copyBtn('b64-out', 'Copy Result')}
+                    <button class="copy-btn" onclick="document.getElementById('b64-in').value=''; document.getElementById('b64-out').value='';">
+                        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"></path></svg>
+                        <span>Clear</span>
+                    </button>
+                </div>
+            `,
+            url_enc: () => `
+                <textarea id="url-in" rows="5"></textarea>
+                <div class="flex gap-2">
+                    <button class="btn" onclick="URLT.encode()">Encode</button>
+                    <button class="btn btn-outline" onclick="URLT.decode()">Decode</button>
+                </div>
+                <textarea id="url-out" rows="5" class="mt-4" readonly></textarea>
+                <div class="copy-btn-row">
+                    ${copyBtn('url-out', 'Copy Result')}
+                    <button class="copy-btn" onclick="document.getElementById('url-in').value=''; document.getElementById('url-out').value='';">
+                        <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"></path></svg>
+                        <span>Clear</span>
+                    </button>
+                </div>
+            `,
+            color_pick: () => `
+                <input type="color" id="cp-input" value="#2563eb" style="height:100px; padding:0; border:none" oninput="CP.update()">
+                <div class="grid gap-2 mt-4">
+                    <div class="flex gap-2 items-center">
+                        <input type="text" id="cp-hex" readonly style="margin:0; flex:1">
+                        ${copyBtnFn("App.copy(document.getElementById('cp-hex').value)", 'Copy HEX')}
+                    </div>
+                    <div class="flex gap-2 items-center">
+                        <input type="text" id="cp-rgb" readonly style="margin:0; flex:1">
+                        ${copyBtnFn("App.copy(document.getElementById('cp-rgb').value)", 'Copy RGB')}
+                    </div>
+                </div>
+            `,
+            qr_gen: () => `
+                <div class="flex flex-col gap-4">
+                    <textarea id="qr-text" rows="3" placeholder="Enter text or URL"></textarea>
+                    <button class="btn" onclick="QR.generate()">Generate QR Code</button>
+                    <div id="qr-output" class="flex justify-center mt-4 p-4 bg-white rounded" style="display:none"></div>
+                    <div class="copy-btn-row" id="qr-copy-row" style="display:none">
+                        ${copyBtnFn("App.copy(document.getElementById('qr-text').value)", 'Copy Text')}
+                        <button class="copy-btn" onclick="QR.download()">
+                            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            <span>Download</span>
+                        </button>
+                    </div>
+                </div>
+            `,
+            coin: () => `
+                <div class="flex flex-col items-center justify-center" style="min-height:60vh">
+                    <div id="coin-icon" style="color:var(--primary); transition:transform 0.5s">
+                        <svg viewBox="0 0 24 24" width="120" height="120" fill="currentColor"><circle cx="12" cy="12" r="10"></circle></svg>
+                    </div>
+                    <div id="coin-res" class="font-bold text-2xl mt-4">Flip a Coin</div>
+                    <button class="btn mt-8 w-full" onclick="Coin.flip()">FLIP COIN</button>
+                </div>
+            `,
+            dice: () => `
+                <div class="flex flex-col items-center justify-center" style="min-height:60vh">
+                    <div id="dice-res" class="font-bold mb-8" style="font-size:6rem">🎲</div>
+                    <div class="flex gap-2 mb-4" style="flex-wrap:wrap; justify-content:center">
+                        <button class="btn btn-outline" style="width:auto; padding:10px 16px" onclick="Dice.roll(4)">D4</button>
+                        <button class="btn btn-outline" style="width:auto; padding:10px 16px" onclick="Dice.roll(6)">D6</button>
+                        <button class="btn btn-outline" style="width:auto; padding:10px 16px" onclick="Dice.roll(8)">D8</button>
+                        <button class="btn btn-outline" style="width:auto; padding:10px 16px" onclick="Dice.roll(10)">D10</button>
+                        <button class="btn btn-outline" style="width:auto; padding:10px 16px" onclick="Dice.roll(12)">D12</button>
+                        <button class="btn btn-outline" style="width:auto; padding:10px 16px" onclick="Dice.roll(20)">D20</button>
+                    </div>
+                </div>
+            `,
+            // ===== IMAGE GENERATOR =====
+            img_gen: () => `
+                <div class="flex flex-col gap-3">
+                    <label class="text-sub text-sm font-medium">Prompt</label>
+                    <textarea id="ig-prompt" rows="3" placeholder="Describe the image you want to create..."></textarea>
+                    
+                    <label class="text-sub text-sm font-medium">Model</label>
+                    <div class="model-chips" id="ig-models">
+                        <button class="model-chip active" data-model="flux" onclick="IG.setModel(this, 'flux')">Flux</button>
+                        <button class="model-chip" data-model="flux-realism" onclick="IG.setModel(this, 'flux-realism')">Realism</button>
+                        <button class="model-chip" data-model="flux-anime" onclick="IG.setModel(this, 'flux-anime')">Anime</button>
+                        <button class="model-chip" data-model="flux-3d" onclick="IG.setModel(this, 'flux-3d')">3D</button>
+                        <button class="model-chip" data-model="turbo" onclick="IG.setModel(this, 'turbo')">Turbo</button>
+                    </div>
+                    
+                    <label class="text-sub text-sm font-medium">Aspect Ratio</label>
+                    <div class="aspect-grid" id="ig-aspects">
+                        <button class="aspect-btn active" data-w="1024" data-h="1024" onclick="IG.setAspect(this)">1:1</button>
+                        <button class="aspect-btn" data-w="1280" data-h="720" onclick="IG.setAspect(this)">16:9</button>
+                        <button class="aspect-btn" data-w="720" data-h="1280" onclick="IG.setAspect(this)">9:16</button>
+                        <button class="aspect-btn" data-w="1024" data-h="768" onclick="IG.setAspect(this)">4:3</button>
+                    </div>
+                    
+                    <div class="flex gap-2">
+                        <div class="w-full">
+                            <label class="text-sub text-xs">Seed (optional)</label>
+                            <input type="number" id="ig-seed" placeholder="Random" style="margin-bottom:0">
+                        </div>
+                    </div>
+                    
+                    <button class="btn" id="ig-generate-btn" onclick="IG.generate()">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"></path></svg>
+                        Generate Image
+                    </button>
+                    
+                    <div class="img-gen-preview" id="ig-preview">
+                        <div class="placeholder">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                <polyline points="21 15 16 10 5 21"></polyline>
+                            </svg>
+                            <p>Your generated image will appear here</p>
+                        </div>
+                    </div>
+                    
+                    <div class="copy-btn-row" id="ig-actions" style="display:none">
+                        <button class="copy-btn" onclick="IG.download()">
+                            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            <span>Download</span>
+                        </button>
+                        <button class="copy-btn" onclick="IG.openNew()">
+                            <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                            <span>Open Full</span>
+                        </button>
+                        ${copyBtnFn("App.copy(document.getElementById('ig-prompt').value)", 'Copy Prompt')}
+                    </div>
+                </div>
+            `
+        };
+
+        // ============================================================
+        // TOOL CONTROLLERS
+        // ============================================================
+
+        const CalcStd = {
+            expr: '',
+            action: (val) => {
+                const disp = document.getElementById('std-calc-disp');
+                if (!disp) return;
+                if (val === 'AC') { CalcStd.expr = ''; disp.innerText = '0'; return; }
+                if (val === 'DEL') { CalcStd.expr = CalcStd.expr.slice(0, -1); disp.innerText = CalcStd.expr || '0'; return; }
+                if (val === '=') {
+                    try {
+                        let safe = CalcStd.expr.replace(/[^0-9+\-*/.%]/g, '');
+                        safe = safe.replace(/(\d+)%/g, '($1/100)');
+                        if (!safe) return;
+                        const res = Function('"use strict";return (' + safe + ')')();
+                        if (!isFinite(res)) { disp.innerText = 'Error'; CalcStd.expr = ''; return; }
+                        disp.innerText = Number(res.toFixed(10));
+                        CalcStd.expr = String(res);
+                    } catch { disp.innerText = 'Error'; CalcStd.expr = ''; }
+                    return;
+                }
+                CalcStd.expr += val;
+                disp.innerText = CalcStd.expr;
+            }
+        };
+
+        const Sci = {
+            expr: '',
+            a: (v) => {
+                const d = document.getElementById('sci-disp');
+                if (!d) return;
+                if (v === 'AC') { Sci.expr = ''; d.innerText = '0'; return; }
+                if (v === 'DEL') { Sci.expr = Sci.expr.slice(0, -1); d.innerText = Sci.expr || '0'; return; }
+                if (v === '=') {
+                    try {
+                        let s = Sci.expr.replace(/sin/g, 'Math.sin').replace(/cos/g, 'Math.cos').replace(/tan/g, 'Math.tan')
+                            .replace(/log/g, 'Math.log10').replace(/ln/g, 'Math.log').replace(/sqrt/g, 'Math.sqrt')
+                            .replace(/pi/g, 'Math.PI').replace(/(?<![a-zA-Z])e(?![a-zA-Z])/g, 'Math.E').replace(/\^/g, '**');
+                        const r = Function('"use strict";return (' + s + ')')();
+                        if (!isFinite(r)) { d.innerText = 'Err'; return; }
+                        d.innerText = Number(r.toFixed(10));
+                        Sci.expr = String(r);
+                    } catch { d.innerText = 'Err'; }
+                    return;
+                }
+                Sci.expr += v;
+                d.innerText = Sci.expr;
+            }
+        };
+
+        const Conv = {
+            rates: {
+                length: { m: 1, km: 0.001, cm: 100, mm: 1000, ft: 3.28084, in: 39.3701, mi: 0.000621371 },
+                weight: { kg: 1, g: 1000, lb: 2.20462, oz: 35.274 },
+                area: { m2: 1, km2: 0.000001, ft2: 10.7639, ac: 0.000247105 },
+                speed: { ms: 1, kmh: 3.6, mph: 2.23694, kn: 1.94384 }
+            },
+            updateUnits: () => {
+                const cat = document.getElementById('conv-cat');
+                if (!cat) return;
+                const c = cat.value;
+                const from = document.getElementById('conv-from');
+                const to = document.getElementById('conv-to');
+                let units = [];
+                if (Conv.rates[c]) units = Object.keys(Conv.rates[c]);
+                else if (c === 'temp') units = ['C', 'F', 'K'];
+                const opts = units.map(u => `<option value="${u}">${u}</option>`).join('');
+                from.innerHTML = opts;
+                to.innerHTML = opts;
+                if (units.length > 1) to.selectedIndex = 1;
+                Conv.calc();
+            },
+            swap: () => {
+                const f = document.getElementById('conv-from');
+                const t = document.getElementById('conv-to');
+                const temp = f.value; f.value = t.value; t.value = temp;
+                Conv.calc();
+            },
+            calc: () => {
+                const catEl = document.getElementById('conv-cat');
+                if (!catEl) return;
+                const cat = catEl.value;
+                const val = parseFloat(document.getElementById('conv-input').value);
+                const from = document.getElementById('conv-from').value;
+                const to = document.getElementById('conv-to').value;
+                const resEl = document.getElementById('conv-result');
+                if (isNaN(val)) { resEl.innerText = '0'; return; }
+                let result = 0;
+                if (cat === 'temp') {
+                    let k = val;
+                    if (from === 'C') k = val + 273.15;
+                    if (from === 'F') k = (val - 32) * 5 / 9 + 273.15;
+                    if (to === 'C') result = k - 273.15;
+                    else if (to === 'F') result = (k - 273.15) * 9 / 5 + 32;
+                    else result = k;
+                } else {
+                    const base = val / Conv.rates[cat][from];
+                    result = base * Conv.rates[cat][to];
+                }
+                resEl.innerText = Number(result.toFixed(6));
+            }
+        };
+        window.init_converter = Conv.updateUnits;
+
+        const Perc = {
+            calc1: () => {
+                const x = parseFloat(document.getElementById('p1-x').value);
+                const y = parseFloat(document.getElementById('p1-y').value);
+                if (isNaN(x) || isNaN(y)) return;
+                const res = (x / 100) * y;
+                document.getElementById('p1-res').innerText = `${x}% of ${y} = ${res}`;
+                document.getElementById('p1-copy-row').style.display = 'flex';
+            },
+            calc2: () => {
+                const p = parseFloat(document.getElementById('p2-price').value);
+                const d = parseFloat(document.getElementById('p2-disc').value);
+                if (isNaN(p) || isNaN(d)) return;
+                const save = p * (d / 100);
+                const final = p - save;
+                document.getElementById('p2-res').innerHTML = `Final: ${final.toFixed(2)} <span class="text-sub text-sm">(Save ${save.toFixed(2)})</span>`;
+                document.getElementById('p2-copy-row').style.display = 'flex';
+            }
+        };
+
+        const SW = {
+            t: 0, interval: null, running: false,
+            toggle: () => {
+                const btn = document.getElementById('sw-start-btn');
+                if (!btn) return;
+                if (SW.running) {
+                    clearInterval(SW.interval);
+                    btn.innerText = 'Start';
+                    SW.running = false;
+                } else {
+                    const start = Date.now() - SW.t;
+                    SW.interval = setInterval(() => {
+                        SW.t = Date.now() - start;
+                        SW.draw();
+                    }, 10);
+                    btn.innerText = 'Pause';
+                    SW.running = true;
+                }
+            },
+            reset: () => {
+                clearInterval(SW.interval);
+                SW.t = 0; SW.running = false;
+                const btn = document.getElementById('sw-start-btn');
+                if (btn) btn.innerText = 'Start';
+                SW.draw();
+                const laps = document.getElementById('sw-laps');
+                if (laps) laps.innerHTML = '';
+            },
+            draw: () => {
+                const el = document.getElementById('sw-display');
+                if (!el) return;
+                const d = new Date(SW.t);
+                const m = String(d.getUTCMinutes()).padStart(2, '0');
+                const s = String(d.getUTCSeconds()).padStart(2, '0');
+                const ms = String(Math.floor(d.getUTCMilliseconds() / 10)).padStart(2, '0');
+                el.innerText = `${m}:${s}:${ms}`;
+            }
+        };
+
+        const TM = {
+            end: 0, interval: null, running: false,
+            toggle: () => {
+                const btn = document.getElementById('tm-btn');
+                if (!btn) return;
+                if (TM.running) {
+                    clearInterval(TM.interval);
+                    btn.innerText = 'Resume';
+                    TM.running = false;
+                } else {
+                    if (TM.end === 0) {
+                        const h = parseInt(document.getElementById('tm-h').value) || 0;
+                        const m = parseInt(document.getElementById('tm-m').value) || 0;
+                        const s = parseInt(document.getElementById('tm-s').value) || 0;
+                        const totalMs = ((h * 3600) + (m * 60) + s) * 1000;
+                        if (totalMs <= 0) return;
+                        TM.end = Date.now() + totalMs;
+                    }
+                    TM.interval = setInterval(() => {
+                        const left = TM.end - Date.now();
+                        if (left <= 0) {
+                            clearInterval(TM.interval);
+                            document.getElementById('tm-disp').innerText = "DONE";
+                            btn.innerText = "Start";
+                            TM.running = false;
+                            if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+                            App.toast('Timer completed', 'success');
+                            return;
+                        }
+                        const d = new Date(left);
+                        document.getElementById('tm-disp').innerText =
+                            `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}:${String(d.getUTCSeconds()).padStart(2, '0')}`;
+                    }, 100);
+                    btn.innerText = 'Pause';
+                    TM.running = true;
+                }
+            },
+            reset: () => {
+                clearInterval(TM.interval);
+                TM.running = false; TM.end = 0;
+                const btn = document.getElementById('tm-btn');
+                if (btn) btn.innerText = 'Start';
+                const disp = document.getElementById('tm-disp');
+                if (disp) disp.innerText = '00:00:00';
+            }
+        };
+
+        const QR = {
+            generate: () => {
+                const txt = document.getElementById('qr-text').value;
+                const out = document.getElementById('qr-output');
+                const row = document.getElementById('qr-copy-row');
+                out.innerHTML = '';
+                out.style.display = 'flex';
+                if (!txt) { row.style.display = 'none'; return; }
+                try {
+                    if (window.QRCode) {
+                        new QRCode(out, { text: txt, width: 200, height: 200, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.H });
+                        row.style.display = 'flex';
+                    } else {
+                        out.innerHTML = '<p style="color:#666; padding:20px">QR library unavailable. Check internet connection.</p>';
+                    }
+                } catch (e) {
+                    out.innerHTML = '<p style="color:#666">Error generating QR</p>';
+                }
+            },
+            download: () => {
+                const out = document.getElementById('qr-output');
+                const img = out.querySelector('img') || out.querySelector('canvas');
+                if (!img) return;
+                const src = img.src || img.toDataURL();
+                const a = document.createElement('a');
+                a.href = src;
+                a.download = 'qrcode.png';
+                a.click();
+            }
+        };
+
+        const TC = {
+            update: () => {
+                const txt = document.getElementById('tc-input');
+                if (!txt) return;
+                const v = txt.value;
+                document.getElementById('tc-chars').innerText = v.length;
+                document.getElementById('tc-words').innerText = v.trim() === '' ? 0 : v.trim().split(/\s+/).length;
+            }
+        };
+
+        const PG = {
+            opts: { len: 12, upper: true, numbers: true, symbols: true },
+            generate: () => {
+                const chars = 'abcdefghijklmnopqrstuvwxyz';
+                const up = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                const nu = '0123456789';
+                const sy = '!@#$%^&*()_+-=[]{}';
+                let pool = chars;
+                if (PG.opts.upper) pool += up;
+                if (PG.opts.numbers) pool += nu;
+                if (PG.opts.symbols) pool += sy;
+                let pass = '';
+                const arr = new Uint32Array(PG.opts.len);
+                window.crypto.getRandomValues(arr);
+                for (let i = 0; i < PG.opts.len; i++) pass += pool[arr[i] % pool.length];
+                document.getElementById('pg-result').innerText = pass;
+            }
+        };
+        window.init_pass_gen = PG.generate;
+
+        const RN = {
+            gen: () => {
+                const min = parseInt(document.getElementById('rn-min').value);
+                const max = parseInt(document.getElementById('rn-max').value);
+                if (isNaN(min) || isNaN(max)) return;
+                const res = Math.floor(Math.random() * (max - min + 1)) + min;
+                document.getElementById('rn-res').innerText = res;
+                document.getElementById('rn-copy-row').style.display = 'flex';
+            }
+        };
+
+        const JSONT = {
+            format: () => {
+                try {
+                    const o = JSON.parse(document.getElementById('json-in').value);
+                    document.getElementById('json-out').value = JSON.stringify(o, null, 2);
+                } catch (e) {
+                    document.getElementById('json-out').value = "Invalid JSON: " + e.message;
+                    App.toast('Invalid JSON', 'error');
+                }
+            },
+            minify: () => {
+                try {
+                    const o = JSON.parse(document.getElementById('json-in').value);
+                    document.getElementById('json-out').value = JSON.stringify(o);
+                } catch (e) {
+                    document.getElementById('json-out').value = "Invalid JSON";
+                    App.toast('Invalid JSON', 'error');
+                }
+            }
+        };
+
+        const B64 = {
+            encode: () => {
+                try { document.getElementById('b64-out').value = btoa(unescape(encodeURIComponent(document.getElementById('b64-in').value))); }
+                catch (e) { document.getElementById('b64-out').value = "Error"; }
+            },
+            decode: () => {
+                try { document.getElementById('b64-out').value = decodeURIComponent(escape(atob(document.getElementById('b64-in').value.trim()))); }
+                catch (e) { document.getElementById('b64-out').value = "Invalid Base64"; App.toast('Invalid Base64', 'error'); }
+            }
+        };
+
+        const URLT = {
+            encode: () => { try { document.getElementById('url-out').value = encodeURIComponent(document.getElementById('url-in').value); } catch (e) { } },
+            decode: () => { try { document.getElementById('url-out').value = decodeURIComponent(document.getElementById('url-in').value); } catch (e) { document.getElementById('url-out').value = "Error"; } }
+        };
+
+        const CP = {
+            update: () => {
+                const hex = document.getElementById('cp-input').value;
+                document.getElementById('cp-hex').value = hex;
+                const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+                document.getElementById('cp-rgb').value = `rgb(${r}, ${g}, ${b})`;
+            }
+        };
+        window.init_color_pick = CP.update;
+
+        const Age = {
+            calc: () => {
+                const dob = new Date(document.getElementById('age-dob').value);
+                if (isNaN(dob)) return;
+                const now = new Date();
+                let years = now.getFullYear() - dob.getFullYear();
+                let months = now.getMonth() - dob.getMonth();
+                let days = now.getDate() - dob.getDate();
+                if (days < 0) { months--; days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+                if (months < 0) { years--; months += 12; }
+                const totalDays = Math.floor((now - dob) / (1000 * 60 * 60 * 24));
+                const div = document.getElementById('age-res');
+                div.classList.remove('hidden');
+                div.innerHTML = `
+                    <div class="font-bold text-xl text-center text-primary">${years} Years, ${months} Months, ${days} Days</div>
+                    <div class="text-center text-sub mt-2">Total: ${totalDays.toLocaleString()} days</div>
+                `;
+            }
+        };
+
+        const Tip = {
+            calc: () => {
+                const bill = parseFloat(document.getElementById('tip-bill').value) || 0;
+                const perc = parseFloat(document.getElementById('tip-perc').value) || 0;
+                const ppl = parseFloat(document.getElementById('tip-ppl').value) || 1;
+                const tipAmt = bill * (perc / 100);
+                const total = bill + tipAmt;
+                const div = document.getElementById('tip-res');
+                div.classList.remove('hidden');
+                div.innerHTML = `
+                    <div class="flex justify-between"><span>Tip:</span> <b>${tipAmt.toFixed(2)}</b></div>
+                    <div class="flex justify-between"><span>Total:</span> <b>${total.toFixed(2)}</b></div>
+                    <div class="flex justify-between mt-2 pt-2" style="border-top:1px solid var(--border)"><span>Per Person:</span> <b class="text-primary">${(total / ppl).toFixed(2)}</b></div>
+                `;
+            }
+        };
+
+        const Split = {
+            calc: () => {
+                const bill = parseFloat(document.getElementById('sp-bill').value) || 0;
+                const tip = parseFloat(document.getElementById('sp-tip').value) || 0;
+                const ppl = parseFloat(document.getElementById('sp-ppl').value) || 1;
+                const tot = bill + (bill * (tip / 100));
+                const div = document.getElementById('sp-res');
+                div.classList.remove('hidden');
+                div.innerHTML = `<div class="font-bold text-xl text-center">Total: ${tot.toFixed(2)}</div><div class="text-center mt-2 text-primary font-bold">Per Person: ${(tot / ppl).toFixed(2)}</div>`;
+            }
+        };
+
+        const CC = {
+            to: (type) => {
+                const txt = document.getElementById('cc-in').value;
+                let out = '';
+                if (type === 'upper') out = txt.toUpperCase();
+                if (type === 'lower') out = txt.toLowerCase();
+                if (type === 'title') out = txt.replace(/\w\S*/g, (w) => (w.replace(/^\w/, (c) => c.toUpperCase())));
+                if (type === 'sentence') out = txt.toLowerCase().replace(/(^\s*\w|[\.\!\?]\s*\w)/g, (c) => c.toUpperCase());
+                document.getElementById('cc-out').value = out;
+            }
+        };
+
+        const Coin = {
+            flip: () => {
+                const icon = document.getElementById('coin-icon');
+                const res = document.getElementById('coin-res');
+                icon.style.transform = "rotateY(720deg)";
+                setTimeout(() => {
+                    const isH = Math.random() > 0.5;
+                    res.innerText = isH ? "HEADS" : "TAILS";
+                    icon.style.transform = "rotateY(0deg)";
+                }, 500);
+            }
+        };
+
+        const Dice = {
+            roll: (sides) => {
+                const res = Math.floor(Math.random() * sides) + 1;
+                const el = document.getElementById('dice-res');
+                el.style.transform = "scale(1.2) rotate(180deg)";
+                el.style.transition = "transform 0.3s";
+                setTimeout(() => {
+                    el.innerText = res;
+                    el.style.transform = "scale(1) rotate(0deg)";
+                }, 300);
+            }
+        };
+
+        const DD = {
+            calc: () => {
+                const d1 = new Date(document.getElementById('dd-1').value);
+                const d2 = new Date(document.getElementById('dd-2').value);
+                if (isNaN(d1) || isNaN(d2)) return;
+                const diff = Math.abs(d2 - d1);
+                const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+                const div = document.getElementById('dd-res');
+                div.classList.remove('hidden');
+                div.innerHTML = `<div class="font-bold text-xl text-center">${days.toLocaleString()} Days</div>
+                    <div class="text-center text-sub">≈ ${(days / 7).toFixed(1)} Weeks</div>
+                    <div class="text-center text-sub">≈ ${(days / 30.44).toFixed(1)} Months</div>
+                    <div class="text-center text-sub">≈ ${(days / 365.25).toFixed(2)} Years</div>`;
+            }
+        };
+
+        // ============================================================
+        // IMAGE GENERATOR (Pollinations API)
+        // ============================================================
+        const IG = {
+            model: 'flux',
+            width: 1024,
+            height: 1024,
+            currentUrl: null,
+            generating: false,
+
+            setModel: (btn, model) => {
+                document.querySelectorAll('#ig-models .model-chip').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                IG.model = model;
+            },
+
+            setAspect: (btn) => {
+                document.querySelectorAll('#ig-aspects .aspect-btn').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                IG.width = parseInt(btn.dataset.w);
+                IG.height = parseInt(btn.dataset.h);
+            },
+
+            generate: () => {
+                const prompt = document.getElementById('ig-prompt').value.trim();
+                if (!prompt) {
+                    App.toast('Please enter a prompt', 'error');
+                    return;
+                }
+                if (IG.generating) return;
+                IG.generating = true;
+
+                const preview = document.getElementById('ig-preview');
+                const actions = document.getElementById('ig-actions');
+                const btn = document.getElementById('ig-generate-btn');
+                
+                btn.disabled = true;
+                btn.innerHTML = '<span>Generating...</span>';
+                actions.style.display = 'none';
+
+                // Show loader
+                preview.innerHTML = `
+                    <div class="img-gen-loader">
+                        <div class="spinner"></div>
+                        <span>Creating your image...</span>
+                    </div>
+                `;
+
+                const seed = document.getElementById('ig-seed').value || Math.floor(Math.random() * 1000000);
+                const encodedPrompt = encodeURIComponent(prompt);
+                const url = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${IG.width}&height=${IG.height}&seed=${seed}&model=${IG.model}&nologo=true&enhance=true`;
+                
+                IG.currentUrl = url;
+
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    preview.innerHTML = '';
+                    preview.appendChild(img);
+                    actions.style.display = 'flex';
+                    btn.disabled = false;
+                    btn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"></path></svg> Generate Image`;
+                    IG.generating = false;
+                    App.toast('Image generated', 'success');
+                };
+                img.onerror = () => {
+                    preview.innerHTML = `
+                        <div class="placeholder" style="color:var(--danger)">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                            </svg>
+                            <p>Failed to generate image.<br>Check your internet connection.</p>
+                        </div>
+                    `;
+                    btn.disabled = false;
+                    btn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"></path></svg> Generate Image`;
+                    IG.generating = false;
+                    App.toast('Generation failed', 'error');
+                };
+                img.src = url;
+            },
+
+            download: async () => {
+                if (!IG.currentUrl) return;
+                try {
+                    const response = await fetch(IG.currentUrl);
+                    const blob = await response.blob();
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `pollination-${Date.now()}.png`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    App.toast('Image downloaded', 'success');
+                } catch (e) {
+                    // Fallback: open in new tab
+                    window.open(IG.currentUrl, '_blank');
+                    App.toast('Opened in new tab');
+                }
+            },
+
+            openNew: () => {
+                if (IG.currentUrl) window.open(IG.currentUrl, '_blank');
+            }
+        };
+
+        // ============================================================
+        // START
+        // ============================================================
+        window.addEventListener('DOMContentLoaded', () => App.init());
+    </script>
+</body>
+</html>
